@@ -112,11 +112,11 @@ def video_to_embeddings(video_path, output_folder, dino_path, batch_size=128):
         batch_frames = vr.get_batch(range(idx, min(idx + batch_size, total_frames))).asnumpy()
         
         # Preprocess and stack frames to form a batch
-        batch_tensors = torch.stack([preprocess_frame(frame) for frame in batch_frames]).cuda()
+        batch_tensors = torch.stack([preprocess_frame(frame) for frame in batch_frames]).to(device)
 
         with torch.no_grad():
             # Process the entire batch through the model
-            batch_embeddings = model(batch_tensors.to('cuda')).cpu().numpy()
+            batch_embeddings = model(batch_tensors.to(device)).cpu().numpy()
         
         all_embeddings.append(batch_embeddings)
 

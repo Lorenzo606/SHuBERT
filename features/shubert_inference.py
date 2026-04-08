@@ -7,6 +7,10 @@ import torch
 import argparse
 from examples.shubert.models.shubert import SHubertModel, SHubertConfig
 
+# Auto device (CPU/GPU)
+device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+
 # Function to load the model
 def load_model(checkpoint_path):
     cfg = SHubertConfig() 
@@ -15,7 +19,7 @@ def load_model(checkpoint_path):
     model = SHubertModel(cfg)
     
     # Load the checkpoint
-    checkpoint = torch.load(checkpoint_path)
+    checkpoint = torch.load(checkpoint_path, map_location=device)
     
     # If the checkpoint is saved with a 'model' key
     if 'model' in checkpoint:
@@ -27,7 +31,7 @@ def load_model(checkpoint_path):
     model.load_state_dict(state_dict, strict=False)
     
     model.eval()
-    model.cuda()  # Move to GPU if available
+    model.to(device)  # Move to GPU if available
     return model
 
 
@@ -40,10 +44,10 @@ def process_sample(model, face_path, left_hand_path, right_hand_path, body_postu
     body_posture_np = np.load(body_posture_path)
          
 
-    face = torch.from_numpy(face_np).float().cuda()
-    left_hand = torch.from_numpy(left_hand_np).float().cuda()
-    right_hand = torch.from_numpy(right_hand_np).float().cuda()
-    body_posture = torch.from_numpy(body_posture_np).float().cuda()
+    face = torch.from_numpy(face_np).float().to(device)
+    left_hand = torch.from_numpy(left_hand_np).float().to(device)
+    right_hand = torch.from_numpy(right_hand_np).float().to(device)
+    body_posture = torch.from_numpy(body_posture_np).float().to(device)
 
     length = face.shape[0]
     # Prepare input
@@ -53,10 +57,10 @@ def process_sample(model, face_path, left_hand_path, right_hand_path, body_postu
         "right_hand": right_hand,
         "body_posture": body_posture,
         # Add dummy labels to match the expected input format
-        "label_face": torch.zeros((length, 1)).cuda(),
-        "label_left_hand": torch.zeros((length, 1)).cuda(),
-        "label_right_hand": torch.zeros((length, 1)).cuda(),
-        "label_body_posture": torch.zeros((length, 1)).cuda()
+        "label_face": torch.zeros((length, 1)).to(device),
+        "label_left_hand": torch.zeros((length, 1)).to(device),
+        "label_right_hand": torch.zeros((length, 1)).to(device),
+        "label_body_posture": torch.zeros((length, 1)).to(device)
     }]
     
     # Extract features
